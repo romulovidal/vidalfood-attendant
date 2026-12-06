@@ -27,6 +27,7 @@ Erros e estado vão para o stderr, nunca para o stdout. Só stdlib.
 """
 
 import argparse
+import http.client
 import json
 import os
 import sys
@@ -82,7 +83,12 @@ def post_inbox(cfg, bridge_key, since, limit=50):
             return resp.status, resp.read().decode("utf-8", "replace")
     except urllib.error.HTTPError as exc:
         return exc.code, exc.read().decode("utf-8", "replace")
-    except urllib.error.URLError as exc:
+    except (urllib.error.URLError, http.client.HTTPException,
+            ConnectionError, OSError) as exc:
+        # RemoteDisconnected (a Bridge fechou a conexão sem responder) cai
+        # aqui — e NÃO pode matar o Runner. Devolve status 0 e o loop
+        # registra e tenta de novo no próximo intervalo, sem perder o
+        # marcador e sem reler nada.
         return 0, "network: %s" % exc
 
 
@@ -114,38 +120,44 @@ def main():
 
     try:
         while True:
-            if os.path.exists(stop_path):
-                log("arquivo .stop encontrado — encerrando.")
-                return 0
-            status, raw = post_inbox(cfg, bridge_key, watermark)
-            if status == 200:
-                try:
-                    payload = json.loads(raw)
-                except (json.JSONDecodeError, TypeError):
-                    payload = None
-                if isinstance(payload, dict) and payload.get("ok"):
-                    newest = watermark
-                    for msg in payload.get("messages", []):
-                        line = {
-                            "phone": msg.get("phone"),
-                            "conversation_id": msg.get("conversation_id"),
-                            "id": msg.get("id"),
-                            "kind": msg.get("kind"),
-                            "created_at": msg.get("created_at"),
-                            "body": msg.get("body") or "",
-                            "evolution_message_id": msg.get("evolution_message_id"),
-                        }
-                        print(json.dumps(line, ensure_ascii=False), flush=True)
-                        created = str(msg.get("created_at") or "")
-                        if created > newest:
-                            newest = created
-                    if newest != watermark:
-                        watermark = newest
-                        write_watermark(watermark_path, watermark)
+            try:
+                if os.path.exists(stop_path):
+                    log("arquivo .stop encontrado — encerrando.")
+                    return 0
+                status, raw = post_inbox(cfg, bridge_key, watermark)
+                if status == 200:
+                    try:
+                        payload = json.loads(raw)
+                    except (json.JSONDecodeError, TypeError):
+                        payload = None
+                    if isinstance(payload, dict) and payload.get("ok"):
+                        newest = watermark
+                        for msg in payload.get("messages", []):
+                            line = {
+                                "phone": msg.get("phone"),
+                                "conversation_id": msg.get("conversation_id"),
+                                "id": msg.get("id"),
+                                "kind": msg.get("kind"),
+                                "created_at": msg.get("created_at"),
+                                "body": msg.get("body") or "",
+                                "evolution_message_id": msg.get("evolution_message_id"),
+                            }
+                            print(json.dumps(line, ensure_ascii=False), flush=True)
+                            created = str(msg.get("created_at") or "")
+                            if created > newest:
+                                newest = created
+                        if newest != watermark:
+                            watermark = newest
+                            write_watermark(watermark_path, watermark)
+                    else:
+                        log("inbox devolveu erro: %s" % (raw[:200],))
                 else:
-                    log("inbox devolveu erro: %s" % (raw[:200],))
-            else:
-                log("inbox HTTP %s: %s" % (status, raw[:200]))
+                    log("inbox HTTP %s: %s" % (status, raw[:200]))
+            except Exception as exc:
+                # Erro inesperado numa volta NÃO pode matar o Runner:
+                # registra, espera o intervalo e tenta de novo. O marcador
+                # é preservado, então nenhuma mensagem se perde.
+                log("erro na volta (seguindo): %r" % (exc,))
             time.sleep(args.interval)
     except KeyboardInterrupt:
         log("interrompido (Ctrl+C) — encerrando.")
