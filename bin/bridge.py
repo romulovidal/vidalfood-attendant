@@ -160,6 +160,7 @@ def build_params(args):
         ("since", "since"),
         ("payment", "payment_method"),
         ("mode", "mode"),
+        ("slim", "slim"),
     ):
         value = getattr(args, flag, None)
         if value is not None:
@@ -199,6 +200,7 @@ def main(argv=None):
 
     p = sub.add_parser("context", help="contexto vivo de uma conversa (loja, cardápio, carrinho, cliente, pedidos, histórico, horário)")
     add_common(p)
+    p.add_argument("--slim", action="store_true", help="contexto enxuto: sem cardápio e sem histórico — só o que mudou (carrinho, estado, pedidos)")
 
     p = sub.add_parser("cart-add", help="adiciona um item ao carrinho (revalida ao vivo; devolve o carrinho fresco)")
     add_common(p)
