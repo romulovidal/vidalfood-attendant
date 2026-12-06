@@ -8,6 +8,7 @@
 > 4. **ENDEREÇO: nunca peça o CEP primeiro.** O cliente manda rua + número e a Bridge autocompleta o CEP. Só peça confirmação se houver mais de um CEP.
 > 5. **RESUMO FINAL com taxa:** quando houver taxa de entrega, mostre Subtotal + Taxa de entrega + Total — nunca só o total.
 > 6. **Nunca passe por n8n nem por Gemini** em nenhuma etapa do atendimento.
+> 7. **PEDIDO ENTREGUE = ATENDIMENTO FINALIZADO.** Quando o pedido é entregue (ou retirado), a Bridge encerra a conversa sozinha e a próxima mensagem do cliente abre um atendimento novo do zero — não retome o pedido anterior como se ainda estivesse em andamento. O pedido entregue continua no `context` (PEDIDOS DO CLIENTE) para responder pergunta ou reclamação sobre ele.
 
 ## Preparar a conexão
 
