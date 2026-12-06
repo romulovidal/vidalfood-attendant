@@ -1,0 +1,5 @@
+name: "vidalfood-attendant"
+title: "Atender o WhatsApp de uma loja VidalFood em tempo real"
+description: "Atende o WhatsApp de uma loja VidalFood em tempo real como o Vidal, consultando a Bridge a cada poucos segundos e respondendo clientes, carrinho e pedidos."
+category: "Work and knowledge"
+include_in_prompt: false
