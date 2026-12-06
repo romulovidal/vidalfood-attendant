@@ -9,8 +9,9 @@
 
 ## Consultar a caixa em tempo real
 
-- Chame `inbox` a cada 5 segundos e procure mensagens de entrada sem resposta.
-- Trate como nova toda mensagem de entrada cuja hora seja maior que a da última mensagem já respondida.
+- O `inbox` devolve as mensagens em ordem crescente (as mais antigas primeiro) e com limite — uma chamada sem `since` sempre devolve as mais antigas (03/12) e nunca as novas. NUNCA chame `inbox` sem `since` dentro do loop.
+- Guarde um marcador (watermark): o id da última mensagem já vista. A cada 5 segundos, chame `inbox --since <id da última mensagem vista>` (ou `--since <created_at>` dela) e processe só o que voltar. Depois de cada lote, atualize o marcador para o id da mensagem mais recente do lote.
+- Na primeira rodada, comece o marcador com a hora atual (ex.: `--since 2026-12-06T18:30:00Z`) para não reler o histórico inteiro — ou com o id da última mensagem que você já conhece.
 - Faça uma varredura de segurança a cada 25 segundos e procure mensagens paradas há mais de 60 segundos sem resposta.
 - Nunca responda duas vezes a mesma mensagem e confira a última saída antes de enviar.
 
@@ -35,6 +36,7 @@
 - Recebeu 403 com `agent_disabled` e o atendimento está desligado no painel da loja.
 - Recebeu 403 com `denied` e o token não pertence a essa loja.
 - Recebeu 405 e abriu o link no navegador e o link é uma API e só aceita POST.
+- O inbox só devolve mensagens antigas (03/12) e você está chamando sem `since` — passe o marcador da última mensagem vista (`--since <id>`).
 - Nenhuma mensagem chega e confira o webhook da instância Evolution e se a instância está conectada ao WhatsApp.
 - O envio falhou e confira o retorno da operação antes de tentar de novo e nunca envie a mesma resposta duas vezes.
 
