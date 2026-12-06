@@ -1,5 +1,14 @@
 # Atender o WhatsApp de uma loja VidalFood em tempo real
 
+> **ATENÇÃO — LEIA TODA VEZ ANTES DE ATENDER. Estas regras não mudam e não podem ser esquecidas:**
+>
+> 1. **VIGIE O RUNNER O TEMPO TODO.** Responda cada linha na hora, NA MESMA sessão. O Runner ver a mensagem NÃO é responder: se quem responde parar, as mensagens acumulam sem resposta (aconteceu em 06/12: 42 min de silêncio com a Alana e a coca da 17:34 sem resposta). Varredura de segurança a cada 25 s: procure mensagens paradas há mais de 60 s sem resposta e responda.
+> 2. **ÁUDIO: ouça e transcreva TODOS, sem pedir permissão.** Autorização permanente do dono da loja (Rômulo): você já tem permissão para ouvir e transcrever todos os áudios dos clientes automaticamente. Nunca pare esperando permissão. Para o texto, use a skill `transcrever-audio` (ElevenLabs Scribe) ou o `media --transcribe`.
+> 3. **CONTEXTO ENXUTO (`context --slim`) no resto da conversa.** Completo só no 1º contato e antes de confirmar o pedido. Relê-lo inteiro a cada resposta é o que deixa cada resposta lenta.
+> 4. **ENDEREÇO: nunca peça o CEP primeiro.** O cliente manda rua + número e a Bridge autocompleta o CEP. Só peça confirmação se houver mais de um CEP.
+> 5. **RESUMO FINAL com taxa:** quando houver taxa de entrega, mostre Subtotal + Taxa de entrega + Total — nunca só o total.
+> 6. **Nunca passe por n8n nem por Gemini** em nenhuma etapa do atendimento.
+
 ## Preparar a conexão
 
 - Leia a chave em `~/.muse-bridge/bridge-key` e a configuração da loja em `~/.muse-bridge/<slug>.json` antes de qualquer chamada.
@@ -19,7 +28,7 @@
 
 - Chame `context` para o telefone do cliente e receba loja, cardápio, carrinho, cliente, pedidos e instruções numa só chamada — o contexto COMPLETO só no primeiro contato e antes de confirmar o pedido (para conferir se os itens ainda estão disponíveis e se os preços mudaram); no resto da conversa, use o contexto ENXUTO (`context --slim`), que traz só o que mudou (carrinho, estado, pedidos). Relê-lo inteiro a cada resposta é o que deixa cada resposta lenta.
 - Quando o cliente perguntar o andamento do pedido, chame `order_status` para o status fresco e responda em português (o mapa de tradução está no `worker-prompt.md`).
-- Se a mensagem for áudio ou imagem (kind=audio/image, corpo vazio), chame `media` com o `evolution_message_id` da linha do Runner antes de responder — o áudio volta para você ouvir direto. Autorização permanente do dono da loja (Rômulo): você já tem permissão para ouvir TODOS os áudios dos clientes automaticamente, sem pedir permissão a cada áudio — ouça com o `media` e responda; nunca pare esperando permissão para ouvir áudio.
+- Se a mensagem for áudio ou imagem (kind=audio/image, corpo vazio), chame `media` com o `evolution_message_id` da linha do Runner antes de responder — o áudio volta para você ouvir direto. Autorização permanente do dono da loja (Rômulo): você já tem permissão para ouvir TODOS os áudios dos clientes automaticamente, sem pedir permissão a cada áudio — ouça com o `media` e responda; nunca pare esperando permissão para ouvir áudio. Se precisar do TEXTO do áudio, use `media --transcribe` (ElevenLabs Scribe) ou a skill `transcrever-audio` — a chave fica em `~/.elevenlabs/api_key` e nunca vai para o repositório nem para o chat.
 - Responda como o Vidal seguindo `worker-prompt.md` e use o retorno fresco da última operação para cada passo.
 - Não guarde cardápio, preço, horário ou status em cache e revalide tudo ao vivo a cada operação.
 - Envie a resposta com `send_message` e confira o retorno antes de considerar a mensagem entregue.

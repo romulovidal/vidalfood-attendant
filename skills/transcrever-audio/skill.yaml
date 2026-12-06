@@ -1,0 +1,5 @@
+name: "transcrever-audio"
+title: "Transcrever áudio com o ElevenLabs Scribe"
+description: "Transcreve o áudio de um cliente com o ElevenLabs Scribe (scribe_v2, em português), a partir de um arquivo ou do base64 devolvido pelo op media da Bridge, com a chave lida de ~/.elevenlabs/api_key ou da variável ELEVENLABS_API_KEY."
+category: "Work and knowledge"
+include_in_prompt: false

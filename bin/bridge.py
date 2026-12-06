@@ -18,6 +18,7 @@ caracteres do token. Só stdlib (urllib).
 import argparse
 import json
 import os
+import subprocess
 import sys
 import urllib.error
 import urllib.request
@@ -161,6 +162,11 @@ def build_params(args):
         ("since", "since"),
         ("payment", "payment_method"),
         ("mode", "mode"),
+        ("address_street", "address_street"),
+        ("address_number", "address_number"),
+        ("address_cep", "address_cep"),
+        ("address_index", "address_index"),
+        ("address_complement", "address_complement"),
         ("slim", "slim"),
     ):
         value = getattr(args, flag, None)
@@ -242,12 +248,18 @@ def main(argv=None):
     add_common(p)
     p.add_argument("--mode", help="entrega ou retirada")
     p.add_argument("--payment", help="pix, cartao, dinheiro ou pix_manual")
+    p.add_argument("--address-street", help="rua do endereço novo (a Bridge autocompleta o CEP)")
+    p.add_argument("--address-number", help="número do endereço novo")
+    p.add_argument("--address-cep", help="CEP do endereço novo (quando o cliente mandar o CEP)")
+    p.add_argument("--address-index", type=int, help="número do endereço salvo na lista (1 = padrão)")
+    p.add_argument("--address-complement", help="complemento do endereço novo")
 
     p = sub.add_parser("media", help="baixa/transcreve uma mídia recebida (áudio ou imagem de comprovante)")
     add_common(p)
     p.add_argument("--evolution-message-id", help="id da mensagem na Evolution (o jeito certo de ouvir um áudio novo)")
     p.add_argument("--media-url", help="url da mídia na Evolution")
     p.add_argument("--media-type", help="audio ou image")
+    p.add_argument("--transcribe", action="store_true", help="transcreve o áudio com o ElevenLabs Scribe e devolve o texto junto")
 
     args = parser.parse_args(argv)
     cfg = load_config(args.store)
@@ -259,6 +271,31 @@ def main(argv=None):
         parsed = json.loads(raw)
     except (json.JSONDecodeError, TypeError):
         parsed = None
+    if parsed is not None and op == "media" and getattr(args, "transcribe", False):
+        # Transcreve o áudio baixado com o Scribe e devolve o texto junto.
+        # Se a transcrição falhar, o áudio continua valendo — nunca trava o atendimento.
+        b64 = parsed.get("base64") if isinstance(parsed, dict) else None
+        mime = parsed.get("mime", "") if isinstance(parsed, dict) else ""
+        if b64:
+            ext = "ogg"
+            if "mpeg" in mime or "mp3" in mime:
+                ext = "mp3"
+            elif "wav" in mime:
+                ext = "wav"
+            elif "mp4" in mime or "m4a" in mime:
+                ext = "m4a"
+            scribe = os.path.join(os.path.dirname(os.path.abspath(__file__)), "scribe.py")
+            try:
+                proc = subprocess.run(
+                    [sys.executable, scribe, "--base64", b64, "--ext", ext],
+                    capture_output=True, text=True, timeout=180,
+                )
+                if proc.returncode == 0 and proc.stdout.strip():
+                    parsed["transcription"] = proc.stdout.strip()
+                else:
+                    parsed["transcription_error"] = (proc.stderr or "scribe sem saída").strip()[:300]
+            except Exception as exc:
+                parsed["transcription_error"] = str(exc)[:300]
     if parsed is not None:
         print(json.dumps(parsed, ensure_ascii=False, indent=2))
     else:

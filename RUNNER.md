@@ -1,5 +1,7 @@
 # Vidal Runner — o atendente em tempo real
 
+> **ATENÇÃO — O RUNNER VER A MENSAGEM NÃO É RESPONDER.** O Runner só lê o inbox e imprime a linha; quem responde é VOCÊ, na mesma sessão. Se você parar de responder, as mensagens acumulam sem resposta — e o cliente fica no vácuo. Aconteceu em 06/12: o Runner viu tudo, o marcador andou, mas quem responde parou ~18 min e a Alana ficou 42 min sem resposta. **Regra: responda cada linha na hora, na mesma sessão, sem encerrar. Varredura de segurança a cada 25 s: procure mensagens paradas há mais de 60 s sem resposta e responda. Se perceber que parou, recomece o Runner e responda o acumulado imediatamente.**
+
 O Runner é o loop persistente do atendente: ele fica rodando até o
 usuário mandar parar, lendo o inbox da loja a cada 2 segundos e
 imprimindo cada mensagem nova como uma linha JSON. O Muse da loja roda
