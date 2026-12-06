@@ -26,7 +26,8 @@ e a leitura retoma de onde parou se o Runner reiniciar.
 Para cada linha JSON que o Runner imprimir, responda NA MESMA sessão,
 sem encerrar:
 
-1. Leia a linha: `phone`, `conversation_id`, `id`, `kind`, `body`.
+1. Leia a linha: `phone`, `conversation_id`, `id`, `kind`, `body`, `evolution_message_id`.
+2. Se a linha for áudio ou imagem (`kind=audio/image`, corpo vazio), chame `media` com o `evolution_message_id` antes de responder — o áudio volta para você ouvir direto, sem Gemini. Nunca diga que não consegue ouvir áudio.
 2. Chame o `context` para o telefone — COMPLETO só no primeiro contato
    e antes de confirmar o pedido (para conferir disponibilidade e
    preço); no resto, use o ENXUTO (`context --slim`).

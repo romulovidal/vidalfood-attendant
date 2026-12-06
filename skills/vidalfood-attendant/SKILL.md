@@ -19,6 +19,7 @@
 
 - Chame `context` para o telefone do cliente e receba loja, cardápio, carrinho, cliente, pedidos e instruções numa só chamada — o contexto COMPLETO só no primeiro contato e antes de confirmar o pedido (para conferir se os itens ainda estão disponíveis e se os preços mudaram); no resto da conversa, use o contexto ENXUTO (`context --slim`), que traz só o que mudou (carrinho, estado, pedidos). Relê-lo inteiro a cada resposta é o que deixa cada resposta lenta.
 - Quando o cliente perguntar o andamento do pedido, chame `order_status` para o status fresco e responda em português (o mapa de tradução está no `worker-prompt.md`).
+- Se a mensagem for áudio ou imagem (kind=audio/image, corpo vazio), chame `media` com o `evolution_message_id` da linha do Runner antes de responder — o áudio volta para você ouvir direto.
 - Responda como o Vidal seguindo `worker-prompt.md` e use o retorno fresco da última operação para cada passo.
 - Não guarde cardápio, preço, horário ou status em cache e revalide tudo ao vivo a cada operação.
 - Envie a resposta com `send_message` e confira o retorno antes de considerar a mensagem entregue.

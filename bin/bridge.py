@@ -156,6 +156,7 @@ def build_params(args):
         ("reason", "reason"),
         ("media_url", "media_url"),
         ("media_type", "media_type"),
+        ("evolution_message_id", "evolution_message_id"),
         ("limit", "limit"),
         ("since", "since"),
         ("payment", "payment_method"),
@@ -244,6 +245,7 @@ def main(argv=None):
 
     p = sub.add_parser("media", help="baixa/transcreve uma mídia recebida (áudio ou imagem de comprovante)")
     add_common(p)
+    p.add_argument("--evolution-message-id", help="id da mensagem na Evolution (o jeito certo de ouvir um áudio novo)")
     p.add_argument("--media-url", help="url da mídia na Evolution")
     p.add_argument("--media-type", help="audio ou image")
 

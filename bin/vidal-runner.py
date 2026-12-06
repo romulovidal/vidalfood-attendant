@@ -19,7 +19,10 @@ Uso:
 
 Saída (uma linha JSON por mensagem nova, no stdout):
   {"phone": "...", "conversation_id": "...", "id": "...",
-   "kind": "text", "created_at": "...", "body": "..."}
+   "kind": "text", "created_at": "...", "body": "...",
+   "evolution_message_id": "..."}
+O `evolution_message_id` é o que permite ouvir um áudio novo (ou ler
+uma imagem): o Muse chama `media` com ele antes de responder.
 Erros e estado vão para o stderr, nunca para o stdout. Só stdlib.
 """
 
@@ -130,6 +133,7 @@ def main():
                             "kind": msg.get("kind"),
                             "created_at": msg.get("created_at"),
                             "body": msg.get("body") or "",
+                            "evolution_message_id": msg.get("evolution_message_id"),
                         }
                         print(json.dumps(line, ensure_ascii=False), flush=True)
                         created = str(msg.get("created_at") or "")
