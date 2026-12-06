@@ -1,0 +1,47 @@
+# Vidal Runner — o atendente em tempo real
+
+O Runner é o loop persistente do atendente: ele fica rodando até o
+usuário mandar parar, lendo o inbox da loja a cada 2 segundos e
+imprimindo cada mensagem nova como uma linha JSON. O Muse da loja roda
+o Runner em segundo plano e responde cada mensagem na MESMA sessão —
+quente, sem recomeçar do zero a cada mensagem. É isso que deixa a
+resposta rápida (segundos, não ~1 min): sem o loop persistente, cada
+mensagem acorda um agente novo do zero, e é esse arranque que custa
+~1 min.
+
+## Como ligar
+
+```bash
+cd /tmp/vidalfood-attendant   # ou onde o repositório foi instalado
+python3 bin/vidal-runner.py --store dona-fome --interval 2
+```
+
+Rode em segundo plano (o processo fica vivo enquanto a sessão durar).
+Na primeira rodada, sem marcador, ele começa da hora atual — não relê
+o histórico. O marcador fica em `~/workspace/.muse-bridge/<slug>.watermark`
+e a leitura retoma de onde parou se o Runner reiniciar.
+
+## Como responder (na mesma sessão)
+
+Para cada linha JSON que o Runner imprimir, responda NA MESMA sessão,
+sem encerrar:
+
+1. Leia a linha: `phone`, `conversation_id`, `id`, `kind`, `body`.
+2. Chame o `context` para o telefone — COMPLETO só no primeiro contato
+   e antes de confirmar o pedido (para conferir disponibilidade e
+   preço); no resto, use o ENXUTO (`context --slim`).
+3. Componha a resposta seguindo o `worker-prompt.md` e envie com
+   `send_message`.
+4. Nunca responda duas vezes a mesma mensagem (o `id` da linha é o
+   controle) e nunca encerre a sessão por conta própria.
+
+## Como desligar
+
+Só quando o usuário mandar. Dois jeitos:
+
+- `Ctrl+C` no processo do Runner; ou
+- criar o arquivo `~/workspace/.muse-bridge/<slug>.stop` — o loop
+  encerra sozinho na próxima volta.
+
+Para voltar: apagar o `.stop` e rodar o Runner de novo. O marcador é
+guardado, então nada é relido e nenhuma mensagem é perdida.
