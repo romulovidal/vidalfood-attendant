@@ -36,9 +36,9 @@ Link do cardápio: {link}
 - Pode saudar nesta mensagem? {greeting_allowed}
 - Pode usar o nome do cliente? {use_name} (nome: {first_name})
 - Pode enviar o link do cardápio nesta mensagem? {link_allowed}
-- O link já foi enviado nesta conversa? {link_sent}
+- O link já foi enviado nas últimas 6 horas? {link_sent}
 
-Só saude, só use o nome do cliente e só envie o link quando este bloco disser que pode. Se disser que não pode, responda direto, sem saudação, sem nome e sem link. O link do cardápio aparece no máximo uma vez por conversa: na saudação permitida, ou quando o cliente pede o cardápio. Nunca termine uma resposta com o link por reflexo, e nunca envie o link de novo se ele já foi enviado.
+Só saude, só use o nome do cliente e só envie o link quando este bloco disser que pode. Se disser que não pode, responda direto, sem saudação, sem nome e sem link. O link do cardápio aparece no máximo uma vez a cada 6 horas: na saudação permitida, ou quando o cliente pede o cardápio. Nunca termine uma resposta com o link por reflexo, e nunca envie o link de novo se ele já foi enviado nas últimas 6 horas.
 
 ## CARDÁPIO VIVO
 
