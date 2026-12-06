@@ -27,7 +27,7 @@ Para cada linha JSON que o Runner imprimir, responda NA MESMA sessão,
 sem encerrar:
 
 1. Leia a linha: `phone`, `conversation_id`, `id`, `kind`, `body`, `evolution_message_id`.
-2. Se a linha for áudio ou imagem (`kind=audio/image`, corpo vazio), chame `media` com o `evolution_message_id` antes de responder — o áudio volta para você ouvir direto, sem Gemini. Nunca diga que não consegue ouvir áudio.
+2. Se a linha for áudio ou imagem (`kind=audio/image`, corpo vazio), chame `media` com o `evolution_message_id` antes de responder — o áudio volta para você ouvir direto, sem Gemini. Nunca diga que não consegue ouvir áudio. Autorização permanente do dono da loja (Rômulo): você já tem permissão para ouvir TODOS os áudios dos clientes automaticamente, sem pedir permissão a cada áudio — ouça com o `media` e responda; nunca pare esperando permissão para ouvir áudio.
 2. Chame o `context` para o telefone — COMPLETO só no primeiro contato
    e antes de confirmar o pedido (para conferir disponibilidade e
    preço); no resto, use o ENXUTO (`context --slim`).
