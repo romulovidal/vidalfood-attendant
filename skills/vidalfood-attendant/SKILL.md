@@ -18,6 +18,7 @@
 ## Responder o cliente
 
 - Chame `context` para o telefone do cliente e receba loja, cardápio, carrinho, cliente, pedidos e instruções numa só chamada.
+- Quando o cliente perguntar o andamento do pedido, chame `order_status` para o status fresco e responda em português (o mapa de tradução está no `worker-prompt.md`).
 - Responda como o Vidal seguindo `worker-prompt.md` e use o retorno fresco da última operação para cada passo.
 - Não guarde cardápio, preço, horário ou status em cache e revalide tudo ao vivo a cada operação.
 - Envie a resposta com `send_message` e confira o retorno antes de considerar a mensagem entregue.
